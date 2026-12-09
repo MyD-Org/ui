@@ -307,7 +307,7 @@ export const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(
           ref={ref}
           galeria={galeria}
           className={className}
-          {...{ images, image, imagesLabels, badge, badgePlacement, highlight, brand, name, stock, stockLabel, showStock, price, priceSize, priceTone, priceCaption, oldPrice, discount, action, priceNote, installments, href, renderLink, cornerAction, fmt, formatter }}
+          {...{ images, image, imagesLabels, badge, badgePlacement, highlight, brand, name, code, codeLabel, stock, stockLabel, showStock, price, priceSize, priceTone, priceCaption, oldPrice, discount, action, priceNote, installments, href, renderLink, cornerAction, fmt, formatter }}
           {...props}
         />
       );
@@ -519,8 +519,8 @@ SoftCard.displayName = 'ProductCard';
 
 type MarketCardProps = Omit<
   ProductCardProps,
-  'variant' | 'layout' | 'actionPlacement' | 'currency' | 'locale' | 'code' | 'codeLabel'
-> & {
+  'variant' | 'layout' | 'actionPlacement' | 'currency' | 'locale' | 'codeLabel'
+> & { codeLabel: string } & {
   galeria: boolean;
   badgePlacement: ProductCardBadgePlacement;
   highlight: ProductCardHighlight;
@@ -536,15 +536,16 @@ type MarketCardProps = Omit<
  * `variant="market"` en grilla (0.63.0), como los marketplaces: la foto cuadrada a sangre ocupa
  * la mayor parte de la card. La acción (un "+" o un contador compacto) va SOBRE la foto, abajo a
  * la derecha, y no ocupa una fila. Debajo: precio (con `priceCaption` al lado, 0.64.0), `installments`
- * (precios secundarios, cuotas), nombre en dos líneas con la marca al final y, si corresponde,
- * el stock. Sin código: en la grilla es ruido. El nombre y el precio van en ese orden visual
+ * (sólo `priceNote`), nombre en dos líneas con la marca al final, el código (`Cód. X`, 0.67.0) y, si
+ * corresponde, el stock. `installments` (cuotas) va al final de la card, separado por una línea
+ * (0.67.0): el precio queda solo arriba. El nombre y el precio van en ese orden visual
  * (precio primero), pero el `<h3>` con el enlace sigue siendo el nombre.
  */
 const MarketCard = forwardRef<HTMLDivElement, MarketCardProps>(
   (
     {
-      galeria, images, image, imagesLabels, badge, badgePlacement, highlight, brand, name, stock, stockLabel, showStock, price, priceSize,
-      priceTone, priceCaption, oldPrice, discount, action, priceNote, installments, href, renderLink, cornerAction,
+      galeria, images, image, imagesLabels, badge, badgePlacement, highlight, brand, name, code, codeLabel, stock, stockLabel, showStock, price,
+      priceSize, priceTone, priceCaption, oldPrice, discount, action, priceNote, installments, href, renderLink, cornerAction,
       fmt, formatter, className, ...props
     },
     ref,
@@ -575,17 +576,22 @@ const MarketCard = forwardRef<HTMLDivElement, MarketCardProps>(
           )}
         </div>
         {priceNote && <div className="text-[11px] leading-snug text-muted">{priceNote}</div>}
-        {installments && <div className="mt-0.5 text-xs leading-snug text-muted">{installments}</div>}
 
         <h3 className="mt-1.5 line-clamp-2 text-[13px] leading-snug text-text sm:text-sm">
           {href ? renderLink({ href, className: nameLink, children: name }) : name}
           {brand && <span className="text-muted"> · {brand}</span>}
         </h3>
+        {code && (
+          <span className="mt-0.5 text-xs text-muted">
+            {codeLabel} {code}
+          </span>
+        )}
         {showStock && (
           <span className={cn('mt-1 text-xs font-semibold', stock === 'out' ? 'text-danger' : stock === 'low' ? 'text-warning' : 'text-success')}>
             {stockLabel ?? stockLabels[stock]}
           </span>
         )}
+        {installments && <div className="mt-1.5 border-t border-border/60 pt-1.5 text-xs leading-snug text-muted">{installments}</div>}
       </div>
     </div>
   ),
