@@ -432,10 +432,21 @@ describe('variant market (0.63.0)', () => {
     expect(screen.getByText('$ 7.892,10 con otros medios')).toBeInTheDocument();
   });
 
-  it('agrega la marca al final del nombre y no muestra el código', () => {
+  it('agrega la marca al final del nombre y muestra el código debajo', () => {
     render(<ProductCard variant="market" name="Panel plafón 24W" brand="Macroled" code="PC24" price={100} />);
     expect(screen.getByRole('heading').textContent).toBe('Panel plafón 24W · Macroled');
-    expect(screen.queryByText(/PC24/)).not.toBeInTheDocument();
+    expect(screen.getByText('Cód. PC24')).toBeInTheDocument();
+  });
+
+  it('sin código no dibuja la línea', () => {
+    render(<ProductCard variant="market" name="Panel plafón 24W" price={100} />);
+    expect(screen.queryByText(/Cód\./)).not.toBeInTheDocument();
+  });
+
+  it('las cuotas van al final de la card, después del stock', () => {
+    render(<ProductCard variant="market" name="Panel" price={100} stock="in" installments="Hasta 3 cuotas" />);
+    const cuotas = screen.getByText('Hasta 3 cuotas');
+    expect(cuotas.parentElement?.lastElementChild).toBe(cuotas);
   });
 
   it('en layout list se dibuja como soft', () => {
