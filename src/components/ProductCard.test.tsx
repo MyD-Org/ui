@@ -61,6 +61,16 @@ describe('ProductCard', () => {
     }
   });
 
+  it('el badge va por encima de la foto aunque haya una sola (no la tapa una foto cuadrada)', () => {
+    const wrap = () => screen.getByText('OFERTA').parentElement as HTMLElement;
+    const { rerender } = render(<ProductCard name="Test" price={100} image={<img alt="" />} badge={<span>OFERTA</span>} />);
+    expect(wrap().className).toContain('z-[2]');
+    for (const variant of ['soft', 'market'] as const) {
+      rerender(<ProductCard name="Test" price={100} variant={variant} image={<img alt="" />} badge={<span>OFERTA</span>} />);
+      expect(wrap().className).toContain('z-[2]');
+    }
+  });
+
   it('renders badge slot', () => {
     render(<ProductCard name="Test" price={100} badge={<span data-testid="badge">OFERTA</span>} />);
     expect(screen.getByTestId('badge')).toBeDefined();

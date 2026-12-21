@@ -51,10 +51,11 @@ const card = cva('group relative flex overflow-hidden transition-shadow duration
 /**
  * Lugar del `badge` sobre la foto (0.66.0). `inset` (default): separado del borde. `corner`:
  * pegado a la esquina superior izquierda, para un badge tipo pestaña (p. ej. «OFERTA») que
- * redondea su propia esquina inferior derecha.
+ * redondea su propia esquina inferior derecha. Siempre por encima de la foto (0.68.0): con una
+ * sola foto que llena el recuadro (cuadrada, fondo blanco) el badge quedaba tapado.
  */
-const badgeWrap = (placement: ProductCardBadgePlacement, galeria: boolean) =>
-  cn('absolute', placement === 'corner' ? 'left-0 top-0' : 'left-2 top-2', galeria && 'z-[2]');
+const badgeWrap = (placement: ProductCardBadgePlacement) =>
+  cn('absolute z-[2]', placement === 'corner' ? 'left-0 top-0' : 'left-2 top-2');
 
 // `bg-surface` (no `bg-elevated`): `elevated` es un rol que cada piel tiñe libremente
 // (en el theme azul del Shop es celeste) y detrás de fotos con fondo blanco/transparente
@@ -333,7 +334,7 @@ export const ProductCard = forwardRef<HTMLDivElement, ProductCardProps>(
         {...props}
       >
         <div className={cn(imageWrap({ layout: resolvedLayout }), galeria && 'p-0')}>
-          {badge && <div className={badgeWrap(badgePlacement, galeria)}>{badge}</div>}
+          {badge && <div className={badgeWrap(badgePlacement)}>{badge}</div>}
           {galeria ? (
             <Galeria fotos={images} href={href} renderLink={renderLink} labels={imagesLabels} />
           ) : (
@@ -470,7 +471,7 @@ const SoftCard = forwardRef<HTMLDivElement, SoftCardProps>(
         {...props}
       >
         <div className={cn(imageWrapSoft({ layout }), galeria && 'p-0')}>
-          {badge && <div className={badgeWrap(badgePlacement, galeria)}>{badge}</div>}
+          {badge && <div className={badgeWrap(badgePlacement)}>{badge}</div>}
           {galeria ? (
             <Galeria fotos={images!} href={href} renderLink={renderLink} labels={imagesLabels} />
           ) : (
@@ -552,7 +553,7 @@ const MarketCard = forwardRef<HTMLDivElement, MarketCardProps>(
   ) => (
     <div ref={ref} data-layout="grid" data-variant="market" className={cn(card({ variant: 'market', layout: 'grid', highlight }), className)} {...props}>
       <div className={cn('relative flex aspect-square items-center justify-center overflow-hidden border-b border-border/40 bg-surface p-2', galeria && 'p-0')}>
-        {badge && <div className={badgeWrap(badgePlacement, galeria)}>{badge}</div>}
+        {badge && <div className={badgeWrap(badgePlacement)}>{badge}</div>}
         {galeria ? <Galeria fotos={images!} href={href} renderLink={renderLink} labels={imagesLabels} /> : (images?.[0] ?? image)}
         {cornerAction && <div className="absolute right-1.5 top-1.5 z-10">{cornerAction}</div>}
         {action && (
